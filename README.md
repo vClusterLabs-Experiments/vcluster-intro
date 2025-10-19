@@ -506,11 +506,37 @@ kubectl get pods,services -n test-namespace \
   --show-labels
 ```
 
-### Disconnect
+### Annotation Sync Example
+
+The syncer synchronizes certain annotations between virtual and host clusters. Let's add an annotation to see this in action:
 
 ```bash
+vcluster connect my-vcluster --namespace test-namespace
+POD_NAME=$(kubectl get pods -o jsonpath='{.items[0].metadata.name}')
+kubectl annotate pod $POD_NAME example.io/team=frontend
+kubectl get pods -o custom-columns=NAME:.metadata.name,TEAM:.metadata.annotations.example\\.io/team
 vcluster disconnect
 ```
+
+Check the annotation in the host cluster:
+
+```bash
+kubectl get pods -n test-namespace \
+  -l vcluster.loft.sh/managed-by=my-vcluster \
+  -o custom-columns=NAME:.metadata.name,TEAM:.metadata.annotations.example\\.io/team
+```
+
+### Key Syncer Features
+
+| **Feature** | **Benefit** |
+|------------|------------|
+| **Selective Sync** | Only sync required resources, reducing overhead |
+| **Name Translation** | Prevents conflicts between multiple vClusters |
+| **Status Reflection** | Real-time status updates from host to vCluster |
+| **Reference Rewriting** | Maintains resource relationships across clusters |
+| **Bidirectional Updates** | Labels/annotations flow both directions |
+
+> **Note:** The syncer is highly optimized and typically syncs resources within milliseconds, making vCluster feel like a native Kubernetes cluster.
 
 ## Step 7: Configure Frontend Team 👨‍💻
 
