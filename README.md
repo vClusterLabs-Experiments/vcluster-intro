@@ -2,6 +2,38 @@
 
 > **About this guide**: This README provides a fallback option for running the vCluster introduction workshop locally or in your own Kubernetes environment. It is designed for situations where [Killer Coda](https://killercoda.com/decoder/course/vcluster/vcluster_introduction) is unavailable or when you prefer to run the demo in your own environment.
 
+## Getting Started
+
+### Clone the Repository
+
+First, clone this repository to your local machine:
+
+```bash
+git clone https://github.com/Piotr1215/vcluster-intro.git
+cd vcluster-intro
+```
+
+### What's in This Repository?
+
+This repository contains all the materials you need to run the vCluster introduction workshop locally:
+
+- **README.md** (this file) - Complete step-by-step workshop guide with all commands
+- **demo.ipynb** - Interactive Jupyter notebook for VS Code users
+- **deployment.yaml** - Sample Kubernetes deployment used in the workshop
+
+### Choose Your Learning Path
+
+You have two options for running this workshop:
+
+**Option 1: Follow the README** (You're here!)
+- Copy and paste commands from this README into your terminal
+- Best for those who prefer traditional documentation
+
+**Option 2: Use the Interactive Notebook** (Recommended for VS Code users)
+- Open `demo.ipynb` in VS Code with the Jupyter extension
+- Click "Run" on each cell to execute commands sequentially
+- Best for interactive, guided learning
+
 ## Prerequisites
 
 This workshop has minimal requirements and can be run on any local Kubernetes cluster:
@@ -259,58 +291,7 @@ In this section we will explore various vcluster components and see how resource
 
 ### Create a deployment in the vCluster
 
-First, create the deployment YAML file:
-
-```bash
-cat <<EOF > deployment.yaml
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: team-b
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: nginx-test
-  namespace: team-b
-  labels:
-    type: test-deployment
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      type: test-deployment
-  template:
-    metadata:
-      labels:
-        type: test-deployment
-    spec:
-      containers:
-        - image: piotrzan/nginx-demo:green
-          name: nginx-test
-          resources:
-            requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              cpu: 250m
-              memory: 256Mi
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: test-service
-  namespace: team-b
-spec:
-  type: NodePort
-  ports:
-    - port: 80
-      targetPort: 80
-      nodePort: 31234
-  selector:
-    type: test-deployment
-EOF
-```
+The repository includes a `deployment.yaml` file with a sample nginx deployment. Let's apply it:
 
 Apply the deployment in the virtual cluster:
 
@@ -323,6 +304,20 @@ Check the resources in the virtual cluster:
 ```bash
 kubectl get all --all-namespaces
 ```
+
+### Access the Application
+
+Now that the deployment is running, let's access the web page using port-forward:
+
+```bash
+kubectl -n team-b port-forward svc/test-service 31234:80 &
+```
+
+Open your browser and navigate to: **http://localhost:31234**
+
+You should see the nginx demo application running!
+
+> **Note**: The port-forward runs in the background. To stop it later, run: `pkill -f 'port-forward'`
 
 ### Check the Host Cluster
 
@@ -548,14 +543,14 @@ vcluster create frontend --namespace frontend-team -f vcluster-frontend.yaml --c
 Check the host cluster version:
 
 ```bash
-kubectl version --short
+kubectl version
 ```
 
 Connect to the frontend vCluster and check its version:
 
 ```bash
 vcluster connect frontend --namespace frontend-team
-kubectl version --short
+kubectl version
 ```
 
 Notice the different Kubernetes version in the virtual cluster!
