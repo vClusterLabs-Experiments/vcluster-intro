@@ -801,7 +801,16 @@ The following quizzes test your knowledge of vCluster concepts and operations.
 
 ### Quiz 1: Create vCluster with Custom Kubernetes Version
 
-**Task**: Create a new vCluster with the following requirements:
+> **💡 Tip**: Both `kubectl` and `vcluster` commands support tab completion. You can also use `k9s` for interactive cluster management.
+
+First, ensure we're not connected to any vCluster and list existing vClusters:
+
+```bash
+vcluster disconnect
+vcluster list
+```
+
+Create a new vCluster with the following requirements:
 - Name: `quiz-k8s`
 - Namespace: `quiz-ns`
 - Kubernetes version: `v1.31.0`
@@ -838,7 +847,22 @@ kubectl wait --for=condition=Ready pod -l app=vcluster -n quiz-ns --timeout=120s
 
 ### Quiz 2: Create vCluster with Resource Quotas
 
-**Task**: Create a new vCluster with the following requirements:
+> **💡 Tip**: Both `kubectl` and `vcluster` commands support tab completion. You can also use `k9s` for interactive cluster management.
+
+First, ensure we're not connected to any vCluster and list existing vClusters:
+
+```bash
+vcluster disconnect
+vcluster list
+```
+
+Clean up the previous quiz vCluster:
+
+```bash
+vcluster delete quiz-k8s --delete-namespace
+```
+
+Create a new vCluster with the following requirements:
 - Name: `limited-team`
 - Namespace: `limited-ns`
 - Resource limits:
@@ -848,12 +872,6 @@ kubectl wait --for=condition=Ready pod -l app=vcluster -n quiz-ns --timeout=120s
 - Do NOT connect after creation
 
 **📚 Documentation**: [vCluster Resource Quota Policies](https://www.vcluster.com/docs/vcluster/configure/vcluster-yaml/policies/resource-quota)
-
-First, clean up the previous quiz vCluster:
-
-```bash
-vcluster delete quiz-k8s --delete-namespace
-```
 
 <details>
 <summary>Click to see the solution</summary>
@@ -888,7 +906,22 @@ kubectl wait --for=condition=Ready pod -l app=vcluster -n limited-ns --timeout=1
 
 ### Quiz 3: Upgrade Kubernetes Version
 
-**Task**: Perform the following:
+> **💡 Tip**: Both `kubectl` and `vcluster` commands support tab completion. You can also use `k9s` for interactive cluster management.
+
+First, ensure we're not connected to any vCluster and list existing vClusters:
+
+```bash
+vcluster disconnect
+vcluster list
+```
+
+Clean up the previous quiz vCluster:
+
+```bash
+vcluster delete limited-team --delete-namespace
+```
+
+Perform the following:
 1. Create a vCluster named `quiz-version` in namespace `quiz-upgrade`
 2. Configure it with Kubernetes version `v1.32.0`
 3. Wait for the vCluster to be ready
@@ -896,12 +929,6 @@ kubectl wait --for=condition=Ready pod -l app=vcluster -n limited-ns --timeout=1
 5. Verify the upgrade succeeded
 
 **📚 Documentation**: [vCluster K8s Distribution](https://www.vcluster.com/docs/vcluster/configure/vcluster-yaml/control-plane/distro/k8s)
-
-First, clean up the previous quiz vCluster:
-
-```bash
-vcluster delete limited-team --delete-namespace
-```
 
 <details>
 <summary>Click to see the solution</summary>
@@ -960,18 +987,27 @@ kubectl wait --for=condition=Ready pod -l app=vcluster -n quiz-upgrade --timeout
 
 ### Quiz 4: vCluster Management
 
-**Task**: Complete the following:
+> **💡 Tip**: Both `kubectl` and `vcluster` commands support tab completion. You can also use `k9s` for interactive cluster management.
+
+First, ensure we're not connected to any vCluster and list existing vClusters:
+
+```bash
+vcluster disconnect
+vcluster list
+```
+
+Clean up the previous quiz vCluster:
+
+```bash
+vcluster delete quiz-version --delete-namespace
+```
+
+Complete the following:
 1. Create a vCluster named `quiz-mgmt` in namespace `quiz-mgmt-ns`
 2. Connect to the vCluster
 3. Create a deployment named `quiz-app` with image `nginx:alpine`
 4. Verify the deployment was created
 5. Disconnect from the vCluster
-
-First, clean up the previous quiz vCluster:
-
-```bash
-vcluster delete quiz-version --delete-namespace
-```
 
 <details>
 <summary>Click to see the solution</summary>
@@ -1016,19 +1052,28 @@ vcluster disconnect
 
 ### Quiz 5: Create vCluster with Pre-populated Resources
 
-**Task**: Create a vCluster with the following requirements:
+> **💡 Tip**: Both `kubectl` and `vcluster` commands support tab completion. You can also use `k9s` for interactive cluster management.
+
+First, ensure we're not connected to any vCluster and list existing vClusters:
+
+```bash
+vcluster disconnect
+vcluster list
+```
+
+Clean up the previous quiz vCluster:
+
+```bash
+vcluster delete quiz-mgmt --delete-namespace
+```
+
+Create a vCluster with the following requirements:
 - Name: `quiz-prepop`
 - Namespace: `quiz-final`
 - Pre-populate with:
   - A ConfigMap named `quiz-config` with key `environment` = `production`
   - A Secret named `quiz-secret` with key `api-key` = `secret123`
 - Do NOT connect after creation
-
-First, clean up the previous quiz vCluster:
-
-```bash
-vcluster delete quiz-mgmt --delete-namespace
-```
 
 <details>
 <summary>Click to see the solution</summary>
@@ -1072,18 +1117,15 @@ kubectl wait --for=condition=Ready pod -l app=vcluster -n quiz-final --timeout=1
 
 </details>
 
-## Final Cleanup (Optional)
+## Final Cleanup
 
-If you want to clean up all resources created during this workshop:
+To clean up all resources created during this workshop, simply delete the KIND cluster:
 
 ```bash
-# Delete the last quiz vCluster
-vcluster delete quiz-prepop --delete-namespace
-
-# Delete any remaining namespaces
-kubectl delete namespace team-a --ignore-not-found=true
-kubectl delete namespace test-namespace --ignore-not-found=true
+kind delete cluster --name vcluster-workshop
 ```
+
+This will remove the entire cluster including all vClusters, namespaces, and resources.
 
 ## Conclusion
 
